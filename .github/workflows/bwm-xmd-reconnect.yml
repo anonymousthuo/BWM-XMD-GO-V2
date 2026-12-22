@@ -22,7 +22,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
       - name: Install Dependencies
         run: npm install
@@ -32,14 +31,17 @@ jobs:
           cat <<EOF > config.env
           OWNER_NUMBER=${{ secrets.OWNER_NUMBER }}
           SESSION=${{ secrets.SESSION }}
-          DEVICE_MODE=${{ vars.DEVICE_MODE || 'Android' }}
+          DEVICE_MODE=${{ vars.DEVICE_MODE }}
           EOF
+          if ! grep -q '^DEVICE_MODE=.' config.env; then
+            sed -i 's/^DEVICE_MODE=.*/DEVICE_MODE=Android/' config.env
+          fi
 
       - name: Start Bot & Auto-Reconnect Loop
         env:
           OWNER_NUMBER: ${{ secrets.OWNER_NUMBER }}
           SESSION: ${{ secrets.SESSION }}
-          DEVICE_MODE: ${{ vars.DEVICE_MODE || 'Android' }}
+          DEVICE_MODE: ${{ vars.DEVICE_MODE }}
         run: |
           while true; do
             echo "[$(date)] Starting BWM-XMD-GO-V2..."
